@@ -1,0 +1,212 @@
+                    📊 E-Commerce Sales Data – Data Model Documentation
+
+📌 Overview
+
+This document outlines the calculated fields and measures created to support data analysis and dashboard development for the E-Commerce Sales Dataset. These transformations enhance data understanding, segmentation, and reporting.
+
+
+🧩 Calculated Columns (Fields)
+
+👤 Customer Segmentation
+1. Income Level Numeric
+
+Converts income categories into numeric values for easier analysis and sorting.
+
+Income Level Numeric = 
+SWITCH(
+    ecommerce_sales_data[CustomerIncomeGroup],
+    "Low", 1,
+    "Medium", 2,
+    "High", 3,
+    "Very High", 4,
+    0
+)
+
+
+2. Age Classification
+
+Groups customers into age segments.
+
+Age Classification = 
+IF(
+    ecommerce_sales_data[CustomerAge] >= 60, "Senior",
+    IF(ecommerce_sales_data[CustomerAge] >= 30, "Adult",
+    IF(ecommerce_sales_data[CustomerAge] >= 18, "Young Adult",
+    "Minor"))
+)
+
+
+3. Loyalty Tier
+
+Categorizes customers based on loyalty score.
+
+Loyalty Tier = 
+SWITCH(
+    TRUE(),
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 80, "VIP",
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 60, "Gold",
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 40, "Silver",
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 20, "Bronze",
+    "New"
+)
+
+
+4. Loyalty Level (Numeric)
+
+Numeric representation of loyalty tiers.
+
+Loyalty Level = 
+SWITCH(
+    TRUE(),
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 80, 4,
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 60, 3,
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 40, 2,
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 20, 1,
+    0
+)
+
+
+5. Loyalty Rating
+
+Simplified loyalty grouping.
+
+Loyalty Rating = 
+IF(
+    ecommerce_sales_data[CustomerLoyaltyScore] >= 70, "High",
+    IF(ecommerce_sales_data[CustomerLoyaltyScore] >= 40, "Medium",
+    "Low")
+)
+
+
+📅 Date & Time Features
+6. Year
+Year = YEAR(ecommerce_sales_data[TransactionDate])
+
+
+7. Month
+Month = MONTH(ecommerce_sales_data[TransactionDate])
+
+
+8. Month Name
+Month Name = FORMAT(ecommerce_sales_data[TransactionDate], "MMMM")
+
+
+9. Quarter
+Quarter = "Q" & QUARTER(ecommerce_sales_data[TransactionDate])
+
+
+10. Day Name
+Day Name = FORMAT(ecommerce_sales_data[TransactionDate], "dddd")
+
+
+11. Day
+Day = DAY(ecommerce_sales_data[TransactionDate])
+
+
+12. Season
+
+Groups months into seasons.
+
+Season = 
+SWITCH(
+    TRUE(),
+    MONTH(ecommerce_sales_data[TransactionDate]) IN {12,1,2}, "Winter",
+    MONTH(ecommerce_sales_data[TransactionDate]) IN {3,4,5}, "Spring",
+    MONTH(ecommerce_sales_data[TransactionDate]) IN {6,7,8}, "Summer",
+    MONTH(ecommerce_sales_data[TransactionDate]) IN {9,10,11}, "Fall"
+)
+
+
+13. Time Period
+
+Categorizes transactions by time of day.
+
+Time Period = 
+SWITCH(
+    TRUE(),
+    HOUR(ecommerce_sales_data[TransactionDateTime]) >= 5 && HOUR(ecommerce_sales_data[TransactionDateTime]) < 12, "Morning",
+    HOUR(ecommerce_sales_data[TransactionDateTime]) >= 12 && HOUR(ecommerce_sales_data[TransactionDateTime]) < 17, "Afternoon",
+    HOUR(ecommerce_sales_data[TransactionDateTime]) >= 17 && HOUR(ecommerce_sales_data[TransactionDateTime]) < 20, "Evening",
+    HOUR(ecommerce_sales_data[TransactionDateTime]) >= 20 || HOUR(ecommerce_sales_data[TransactionDateTime]) < 5, "Night"
+)
+
+
+📐 Measures (KPIs)
+📊 Core Metrics
+1. Total Transactions
+Total Transactions = COUNTROWS(ecommerce_sales_data)
+
+2. Total Sales
+Total Sales = SUM(ecommerce_sales_data[Price])
+
+
+3. Total Revenue
+Total Revenue = 
+SUMX(
+    ecommerce_sales_data,
+    ecommerce_sales_data[Price] * ecommerce_sales_data[Quantity]
+)
+
+
+4. Total Quantity
+Total Quantity = SUM(ecommerce_sales_data[Quantity])
+
+
+5. Total Discount
+Total Discount = SUM(ecommerce_sales_data[Discount])
+
+
+👥 Customer Metrics
+6. Unique Customers
+Unique Customers = DISTINCTCOUNT(ecommerce_sales_data[CustomerID])
+
+
+💰 Revenue Metrics
+7. Net Revenue
+Net Revenue = 
+SUMX(
+    ecommerce_sales_data,
+    (ecommerce_sales_data[Price] * ecommerce_sales_data[Quantity]) - ecommerce_sales_data[Discount]
+)
+
+
+📉 Min / Max Metrics
+Min Price = MIN(ecommerce_sales_data[Price])
+
+Max Price = MAX(ecommerce_sales_data[Price])
+
+Max Quantity = MAX(ecommerce_sales_data[Quantity])
+
+Min Loyalty Score = MIN(ecommerce_sales_data[CustomerLoyaltyScore])
+
+Max Loyalty Score = MAX(ecommerce_sales_data[CustomerLoyaltyScore])
+
+
+📊 Averages
+Avg Quantity = AVERAGE(ecommerce_sales_data[Quantity])
+
+Avg Price = AVERAGE(ecommerce_sales_data[Price])
+
+Avg Discount = AVERAGE(ecommerce_sales_data[Discount])
+
+📉 Discount Percentage
+13. Discount %
+Discount % = 
+DIVIDE(
+    SUM(ecommerce_sales_data[Discount]),
+    SUM(ecommerce_sales_data[Price]),
+    0
+) * 100
+
+
+✅ Conclusion
+
+These calculated columns and measures provide:
+
+Better customer segmentation
+
+Enhanced time-based analysis
+
+Clear revenue and performance tracking
+
+Strong foundation for interactive dashboards

@@ -1,0 +1,338 @@
+                       E-commerce Sales Data SQL Queries Documentation
+
+
+Query 1
+Purpose: Create a new database named Project6 and select it for use.
+
+CREATE DATABASE Project6;
+USE Project6;
+
+
+
+Query 2
+Purpose: Select all data from the ecommerce_sales_data table.
+
+SELECT *
+FROM ecommerce_sales_data;
+
+
+
+Query 3
+Purpose: Select the top 10 records from the ecommerce_sales_data table.
+
+SELECT TOP 10 *
+FROM ecommerce_sales_data;
+
+
+
+Query 4
+Purpose: Count the total number of transactions in the table.
+
+SELECT COUNT(*) AS TotalTransactions
+FROM ecommerce_sales_data;
+
+
+
+Query 5
+Purpose: Count the total number of unique customers.
+
+SELECT COUNT(DISTINCT CustomerID) AS Total_customer
+FROM ecommerce_sales_data;
+
+
+
+Query 6
+Purpose: Calculate the total quantity of all products sold.
+
+SELECT SUM(Quantity) AS total_quantity
+FROM ecommerce_sales_data;
+
+
+
+Query 7
+Purpose: Retrieve all data ordered by the latest transaction date.
+
+SELECT *
+FROM dbo.ecommerce_sales_data
+ORDER BY TransactionDate DESC;
+
+
+
+Query 8
+Purpose: Retrieve all data ordered by highest price.
+
+SELECT *
+FROM ecommerce_sales_data
+ORDER BY Price DESC;
+
+
+
+Query 9
+Purpose: Filter rows where the product category is Electronics, Clothing, or Books.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE ProductCategory IN ('Electronics', 'Clothing', 'Books');
+
+
+
+Query 10
+Purpose: Retrieve all distinct customer locations that start with the letter 'C'.
+
+SELECT DISTINCT CustomerLocation
+FROM ecommerce_sales_data
+WHERE CustomerLocation LIKE 'C%';
+
+
+
+Query 11
+Purpose: Retrieve top 5 orders with the highest revenue after discount.
+
+SELECT TOP 5 *
+FROM ecommerce_sales_data
+ORDER BY Quantity * Price * (1 - Discount) DESC;
+
+
+
+Query 12
+Purpose: Retrieve top 5 orders with the lowest revenue after discount.
+
+SELECT TOP 5 *
+FROM ecommerce_sales_data
+ORDER BY Quantity * Price * (1 - Discount) ASC;
+
+
+
+Query 13
+Purpose: Select transaction ID, price, and payment method.
+
+SELECT TransactionID, Price, PaymentMethod
+FROM ecommerce_sales_data;
+
+
+
+Query 14
+Purpose: Select customer ID, quantity, and customer loyalty score.
+
+SELECT CustomerID, Quantity, CustomerLoyaltyScore
+FROM ecommerce_sales_data;
+
+
+
+Query 15
+Purpose: List all unique product categories.
+
+SELECT DISTINCT ProductCategory  
+FROM ecommerce_sales_data;  
+
+
+
+Query 16
+Purpose: List all unique payment methods.
+
+SELECT DISTINCT PaymentMethod  
+FROM ecommerce_sales_data; 
+
+
+ 
+Query 17
+Purpose: Filter customers under 23 years old.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE CustomerAge < 23;
+
+
+
+Query 18
+Purpose: Filter orders with quantity greater than 2.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE Quantity > 2;
+
+
+
+Query 19
+Purpose: Filter orders with price less than 20.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE Price < 20;
+
+
+
+Query 20
+Purpose: Filter orders made by female customers.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE CustomerGender = 'female';
+
+
+
+Query 21
+Purpose: Select customer ID, product category, quantity, and payment method for PayPal users.
+
+SELECT CustomerID, ProductCategory, Quantity, PaymentMethod
+FROM ecommerce_sales_data
+WHERE PaymentMethod = 'PayPal';
+
+
+
+Query 22
+Purpose: Filter orders with price between 20 and 30.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE Price BETWEEN 20 AND 30;
+
+
+
+Query 23
+Purpose: Calculate total revenue (after discount) for all orders.
+
+SELECT SUM(Quantity * Price * (1 - Discount)) AS TotalRevenue
+FROM ecommerce_sales_data;
+
+
+
+Query 24
+Purpose: Calculate revenue grouped by product category.
+
+SELECT ProductCategory,
+       SUM(Quantity * Price * (1 - Discount)) AS RevenueByCategory
+FROM ecommerce_sales_data
+GROUP BY ProductCategory
+ORDER BY RevenueByCategory DESC;
+
+
+
+Query 25
+Purpose: Calculate the average order value.
+
+SELECT AVG(Quantity * Price * (1 - Discount)) AS AvgOrderValue
+FROM ecommerce_sales_data;
+
+
+
+Query 26
+Purpose: Top 10 customers by total spending.
+
+SELECT TOP 10 CustomerID, CustomerLocation, CustomerGender,
+       SUM(Quantity * Price * (1 - Discount)) AS TotalSpent
+FROM ecommerce_sales_data
+GROUP BY CustomerID, CustomerLocation, CustomerGender
+ORDER BY TotalSpent DESC;
+
+
+
+Query 27
+Purpose: Average age and number of unique customers grouped by gender.
+
+SELECT CustomerGender,
+       AVG(CustomerAge) AS AvgAge,
+       COUNT(DISTINCT CustomerID) AS UniqueCustomers
+FROM ecommerce_sales_data
+GROUP BY CustomerGender;
+
+
+
+Query 28
+Purpose: Number of sales, total revenue, and average loyalty score grouped by customer location.
+
+SELECT CustomerLocation,
+       COUNT(TransactionID) AS NumberOfSales,
+       SUM(Quantity * Price * (1 - Discount)) AS TotalRevenue,
+       AVG(CustomerLoyaltyScore) AS AvgLoyaltyScore
+FROM ecommerce_sales_data
+GROUP BY CustomerLocation
+ORDER BY TotalRevenue DESC;
+
+
+
+Query 29
+Purpose: Count daily transactions and calculate daily revenue.
+
+SELECT CAST(TransactionDate AS DATE) AS SaleDate,
+       COUNT(TransactionID) AS TransactionsCount,
+       SUM(Quantity * Price * (1 - Discount)) AS DailyRevenue
+FROM ecommerce_sales_data
+GROUP BY CAST(TransactionDate AS DATE)
+ORDER BY SaleDate;
+
+
+
+Query 30
+Purpose: Calculate monthly revenue grouped by year and month.
+
+SELECT YEAR(TransactionDate) AS Year,
+       MONTH(TransactionDate) AS Month,
+       SUM(Quantity * Price * (1 - Discount)) AS MonthlyRevenue
+FROM ecommerce_sales_data
+GROUP BY YEAR(TransactionDate), MONTH(TransactionDate)
+ORDER BY Year, Month;
+
+
+
+Query 31
+Purpose: Count usage of each payment method by customer income group.
+
+SELECT CustomerIncomeGroup,
+       PaymentMethod,
+       COUNT(*) AS UsageCount
+FROM ecommerce_sales_data
+GROUP BY CustomerIncomeGroup, PaymentMethod
+ORDER BY CustomerIncomeGroup, UsageCount DESC;
+
+
+
+Query 32
+Purpose: Filter orders with discount greater than 20%.
+
+SELECT *
+FROM ecommerce_sales_data
+WHERE Discount > 0.20
+ORDER BY Discount DESC;
+
+
+
+Query 33
+Purpose: Count payment method usage by customers under 30.
+
+SELECT PaymentMethod,
+       COUNT(*) AS TransactionsByYoung
+FROM ecommerce_sales_data
+WHERE CustomerAge < 30
+GROUP BY PaymentMethod
+ORDER BY TransactionsByYoung DESC;
+
+
+
+Query 34
+Purpose: Rank products by total units sold.
+
+SELECT ProductID, ProductCategory,
+       SUM(Quantity) AS TotalUnitsSold,
+       RANK() OVER (ORDER BY SUM(Quantity) DESC) AS SalesRank
+FROM ecommerce_sales_data
+GROUP BY ProductID, ProductCategory
+ORDER BY SalesRank;
+
+
+
+Conclusion
+
+The set of SQL queries documented above provides a comprehensive framework for analyzing the ecommerce_sales_data dataset. These queries cover a wide range of operations, including:
+
+Retrieving and filtering data based on multiple conditions (e.g., age, gender, product category, price range).
+
+Aggregating data to calculate total revenue, average order value, monthly and daily sales, and customer spending patterns.
+
+Grouping and ranking data to identify top customers, most sold products, and high-performing locations.
+
+Examining payment method usage and discount patterns to support business decision-making.
+
+By leveraging these queries, analysts and developers can gain valuable insights into customer behavior, sales trends, and product performance. This documentation serves not only as a reference for executing SQL statements but also as a foundation for building dashboards, reports, and predictive analytics models for e-commerce operations.
+
+In summary, these queries enable data-driven decision-making, improve business understanding, and support strategic planning in an e-commerce environment.
